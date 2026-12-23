@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Night Drive — Racing Challenge</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+Georgian:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Toastr jQuery Plugin CSS -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand" id="brand-home" role="button" tabindex="0">
+        <span class="brand-mark"></span>
+        <div>
+          <span class="brand-title">NIGHT DRIVE</span>
+          <span class="brand-sub">Racing Challenge</span>
+        </div>
+      </div>
+
+      <nav class="main-nav" aria-label="მთავარი ნავიგაცია">
+        <button class="nav-btn active" data-section="section-register">პილოტი</button>
+        <button class="nav-btn" data-section="section-garage">გარაჟი</button>
+        <button class="nav-btn" data-section="section-race">ტრასა</button>
+        <button class="nav-btn" data-section="section-leaderboard">რეიტინგი</button>
+      </nav>
+
+      <div class="pilot-pill" id="header-pilot-status">
+        <span class="pilot-dot"></span>
+        <span id="header-pilot-name">სტუმარი</span>
+        <span class="pilot-num" id="header-pilot-num">#00</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <div id="global-alert" class="alert-banner" style="display: none;"></div>
+
+    <!-- SECTION 1: PLAYER REGISTRATION -->
+    <section id="section-register" class="app-section active">
+      <div class="section-head">
+        <div>
+          <h1>პილოტის რეგისტრაცია</h1>
+          <p class="section-desc">შეავსეთ პროფილი, რათა თქვენი შედეგები შეინახოს რეიტინგის ცხრილში.</p>
+        </div>
+        <button type="button" class="btn btn-outline" id="toggle-rules-btn">თამაშის წესები</button>
+      </div>
+
+      <div id="rules-panel" class="rules-drawer" style="display: none;">
+        <div class="rules-grid">
+          <div class="rule-item">
+            <h4>მართვა</h4>
+            <p>გამოიყენეთ ისრები ან A / D / W / S კლავიშები. Space ააქტიურებს ნიტროს, P — პაუზას.</p>
+          </div>
+          <div class="rule-item">
+            <h4>ქულების სისტემა</h4>
+            <p>ქულები გროვდება გავლილი მანძილით, დაბრკოლებების აცილებით და ნიტრო ბალონების აღებით.</p>
+          </div>
+          <div class="rule-item">
+            <h4>გამძლეობა</h4>
+            <p>სირთულის მიხედვით გაქვთ 2 ან 3 შეჯახების მარაგი. შეჯახების შემდეგ მოქმედებს მოკლე დაცვა.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="register-layout">
+        <div class="card">
+          <h2 class="card-title">პილოტის მონაცემები</h2>
+          <form id="registration-form" novalidate>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="playerName">პილოტის სახელი / მეტსახელი *</label>
+                <input type="text" id="playerName" name="playerName" placeholder="მაგ: Temo_05" autocomplete="off">
+                <span class="field-error" id="err-playerName"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="carNumber">სარბოლო ნომერი (1–99) *</label>
+                <input type="number" id="carNumber" name="carNumber" min="1" max="99" placeholder="მაგ: 16">
+                <span class="field-error" id="err-carNumber"></span>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="playerEmail">ელ-ფოსტა *</label>
+                <input type="email" id="playerEmail" name="playerEmail" placeholder="pilot@example.com">
+                <span class="field-error" id="err-playerEmail"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="playerAge">ასაკი *</label>
+                <input type="number" id="playerAge" name="playerAge" min="12" max="99" placeholder="მაგ: 20">
+                <span class="field-error" id="err-playerAge"></span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="playerTeam">გუნდი / კლუბი</label>
+              <select id="playerTeam" name="playerTeam">
+                <option value="Tbilisi Midnight">Tbilisi Midnight</option>
+                <option value="Apex Racing Club">Apex Racing Club</option>
+                <option value="Redline Crew">Redline Crew</option>
+                <option value="Independent">დამოუკიდებელი პილოტი</option>
+              </select>
+            </div>
+
+            <div class="form-group checkbox-group">
+              <label class="checkbox-label">
+                <input type="checkbox" id="agreeRules" name="agreeRules">
+                <span>ვეთანხმები Night Drive ტრასის წესებს და რეიტინგში მონაცემების შენახვას</span>
+              </label>
+              <span class="field-error" id="err-agreeRules"></span>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">პროფილის შენახვა</button>
+              <button type="button" class="btn btn-secondary" id="btn-go-garage">გარაჟში გადასვლა</button>
+            </div>
+          </form>
+        </div>
+
+        <aside class="card license-card">
+          <div class="license-top">
+            <span class="license-tag">NIGHT DRIVE LICENSE</span>
+            <span class="license-number" id="preview-number">#00</span>
+          </div>
+          <div class="license-body">
+            <div class="license-row">
+              <span class="label">პილოტი</span>
+              <strong id="preview-name">არ არის დარეგისტრირებული</strong>
+            </div>
+            <div class="license-row">
+              <span class="label">გუნდი</span>
+              <span id="preview-team">Tbilisi Midnight</span>
+            </div>
+            <div class="license-row">
+              <span class="label">ელ-ფოსტა</span>
+              <span id="preview-email">—</span>
+            </div>
+            <div class="license-row">
+              <span class="label">ასაკი</span>
+              <span id="preview-age">—</span>
+            </div>
+          </div>
+          <div class="license-footer">
+            <span class="status-badge" id="profile-saved-badge">სტატუსი: შეუვსებელი</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- SECTION 2: GARAGE & DIFFICULTY SETUP -->
+    <section id="section-garage" class="app-section" style="display: none;">
+      <div class="section-head">
+        <div>
+          <h1>ავტოფარეხი და სირთულის არჩევა</h1>
+          <p class="section-desc">აირჩიეთ ავტომობილი და ტრასის სირთულე. თითოეულ მოდელს აქვს საკუთარი სიჩქარე და მართვადობა.</p>
+        </div>
+      </div>
+
+      <div class="filter-bar card">
+        <div class="filter-group">
+          <label for="filter-class">კლასი</label>
+          <select id="filter-class">
+            <option value="all">ყველა კლასი</option>
+            <option value="JDM">JDM</option>
+            <option value="Sport">Sport</option>
+            <option value="Muscle">Muscle</option>
+            <option value="Hyper">Hyper</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="filter-drive">ამძრავი</label>
+          <select id="filter-drive">
+            <option value="all">ყველა</option>
+            <option value="AWD">AWD</option>
+            <option value="RWD">RWD</option>
+          </select>
+        </div>
+
+        <div class="filter-group filter-search">
+          <label for="filter-search">ძებნა მოდელით</label>
+          <input type="text" id="filter-search" placeholder="მაგ: Subaru, Porsche...">
+        </div>
+
+        <div class="filter-actions">
+          <button type="button" class="btn btn-outline" id="btn-reset-garage-filters">გასუფთავება</button>
+        </div>
+      </div>
+
+      <div class="summary-strip" id="garage-summary">
+        <div class="stat-box">
+          <span class="stat-label">ნაჩვენები მოდელი</span>
+          <strong id="garage-stat-count">0</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">საშუალო მაქს. სიჩქარე</span>
+          <strong id="garage-stat-speed">0 კმ/სთ</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">საშუალო მართვადობა</span>
+          <strong id="garage-stat-handling">0 / 100</strong>
+        </div>
+      </div>
+
+      <div class="garage-layout">
+        <div class="cars-grid" id="cars-grid"></div>
+
+        <aside class="card setup-panel">
+          <h2 class="card-title">არჩეული კონფიგურაცია</h2>
+          <div id="selected-car-info" class="selected-car-box">
+            <div class="selected-car-header">
+              <span class="car-color-chip" id="spec-color"></span>
+              <div>
+                <h3 id="spec-name">—</h3>
+                <span class="muted" id="spec-meta">—</span>
+              </div>
+            </div>
+            <p class="spec-desc" id="spec-desc"></p>
+
+            <div class="spec-bars">
+              <div class="spec-bar-item">
+                <div class="spec-bar-head">
+                  <span>მაქს. სიჩქარე</span>
+                  <span class="mono" id="val-speed">0 კმ/სთ</span>
+                </div>
+                <div class="progress-track"><div class="progress-fill" id="bar-speed"></div></div>
+              </div>
+
+              <div class="spec-bar-item">
+                <div class="spec-bar-head">
+                  <span>მართვადობა</span>
+                  <span class="mono" id="val-handling">0</span>
+                </div>
+                <div class="progress-track"><div class="progress-fill" id="bar-handling"></div></div>
+              </div>
+
+              <div class="spec-bar-item">
+                <div class="spec-bar-head">
+                  <span>აჩქარება</span>
+                  <span class="mono" id="val-accel">0</span>
+                </div>
+                <div class="progress-track"><div class="progress-fill" id="bar-accel"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="difficulty-block">
+            <h3>სირთულის დონე</h3>
+            <div class="difficulty-list" id="difficulty-list"></div>
+          </div>
+
+          <button type="button" class="btn btn-primary btn-full" id="btn-launch-race">ტრასაზე გასვლა</button>
+        </aside>
+      </div>
+    </section>
+
+    <!-- SECTION 3: 2D RACING ARENA -->
+    <section id="section-race" class="app-section" style="display: none;">
+      <div class="race-top-bar">
+        <div class="race-meta">
+          <span class="tag" id="hud-car-name">Subaru Impreza WRX STI</span>
+          <span class="tag tag-accent" id="hud-diff-label">საშუალო</span>
+        </div>
+
+        <div class="hud-metrics">
+          <div class="hud-item">
+            <span class="hud-label">ქულა</span>
+            <strong class="mono" id="hud-score">0</strong>
+          </div>
+          <div class="hud-item">
+            <span class="hud-label">დრო</span>
+            <strong class="mono" id="hud-time">00:00</strong>
+          </div>
+          <div class="hud-item">
+            <span class="hud-label">სიჩქარე</span>
+            <strong class="mono" id="hud-speed">0 კმ/სთ</strong>
+          </div>
+          <div class="hud-item">
+            <span class="hud-label">აცილებული</span>
+            <strong class="mono" id="hud-dodged">0</strong>
+          </div>
+          <div class="hud-item">
+            <span class="hud-label">გამძლეობა</span>
+            <div class="lives-bars" id="hud-lives"></div>
+          </div>
+          <div class="hud-item hud-nitro">
+            <span class="hud-label">ნიტრო</span>
+            <div class="nitro-track"><div class="nitro-fill" id="hud-nitro-fill"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="race-layout">
+        <div class="arena-column">
+          <div class="canvas-wrapper" id="canvas-wrapper">
+            <canvas id="race-canvas" width="460" height="640"></canvas>
+
+            <!-- Start Overlay -->
+            <div class="canvas-overlay" id="race-start-overlay">
+              <div class="overlay-box">
+                <span class="overlay-kicker">NIGHT HIGHWAY</span>
+                <h2>მზად ხართ სტარტისთვის?</h2>
+                <p id="overlay-setup-text">ავტომობილი: — | სირთულე: —</p>
+                <div class="keys-hint">
+                  <span><kbd>←</kbd> <kbd>→</kbd> ან <kbd>A</kbd> <kbd>D</kbd> — მოხვევა</span>
+                  <span><kbd>↑</kbd> <kbd>↓</kbd> — გაზი / მუხრუჭი</span>
+                  <span><kbd>Space</kbd> — ნიტრო</span>
+                </div>
+                <button type="button" class="btn btn-primary btn-lg" id="btn-start-game">რბოლის დაწყება</button>
+              </div>
+            </div>
+
+            <!-- Pause Overlay -->
+            <div class="canvas-overlay" id="race-pause-overlay" style="display: none;">
+              <div class="overlay-box">
+                <h2>პაუზა</h2>
+                <p>რბოლა დროებით შეჩერებულია.</p>
+                <div class="overlay-actions">
+                  <button type="button" class="btn btn-primary" id="btn-resume-game">გაგრძელება</button>
+                  <button type="button" class="btn btn-outline" id="btn-pause-restart">თავიდან დაწყება</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Game Over Overlay -->
+            <div class="canvas-overlay" id="race-gameover-overlay" style="display: none;">
+              <div class="overlay-box">
+                <span class="overlay-kicker danger">რბოლა დასრულდა</span>
+                <h2 id="gameover-title">ავარია ტრასაზე</h2>
+                <p class="record-note" id="gameover-record-msg" style="display: none;">ახალი პირადი რეკორდი დაფიქსირდა</p>
+                <div class="result-grid">
+                  <div>
+                    <span class="label">ქულა</span>
+                    <strong class="mono" id="res-score">0</strong>
+                  </div>
+                  <div>
+                    <span class="label">დრო</span>
+                    <strong class="mono" id="res-time">00:00</strong>
+                  </div>
+                  <div>
+                    <span class="label">აცილებული</span>
+                    <strong class="mono" id="res-dodged">0</strong>
+                  </div>
+                </div>
+                <div class="overlay-actions">
+                  <button type="button" class="btn btn-primary" id="btn-gameover-restart">თავიდან დაწყება</button>
+                  <button type="button" class="btn btn-secondary" id="btn-gameover-lb">რეიტინგის ნახვა</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Touch controls for mobile -->
+          <div class="touch-controls">
+            <button type="button" class="touch-btn" id="touch-left">მარცხნივ</button>
+            <button type="button" class="touch-btn touch-nitro" id="touch-nitro">ნიტრო</button>
+            <button type="button" class="touch-btn" id="touch-right">მარჯვნივ</button>
+          </div>
+
+          <div class="race-controls-bar">
+            <button type="button" class="btn btn-outline" id="btn-toggle-pause">პაუზა (P)</button>
+            <button type="button" class="btn btn-outline" id="btn-restart-hud">თავიდან დაწყება (R)</button>
+            <button type="button" class="btn btn-secondary" id="btn-back-garage">გარაჟში დაბრუნება</button>
+          </div>
+        </div>
+
+        <aside class="card obstacle-sidebar">
+          <h2 class="card-title">ტრასის ობიექტები</h2>
+          <p class="muted small">დაბრკოლებები გენერირდება შემთხვევითად ოთხ ზოლზე.</p>
+          <div id="obstacle-legend" class="legend-list"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- SECTION 4: LEADERBOARD -->
+    <section id="section-leaderboard" class="app-section" style="display: none;">
+      <div class="section-head">
+        <div>
+          <h1>საუკეთესო შედეგების ცხრილი</h1>
+          <p class="section-desc">ყველა შენახული გარბენი და სტატისტიკა.</p>
+        </div>
+        <button type="button" class="btn btn-outline danger-btn" id="btn-reset-scores">ჩემი შედეგების გასუფთავება</button>
+      </div>
+
+      <div class="summary-strip">
+        <div class="stat-box">
+          <span class="stat-label">სულ ჩანაწერი</span>
+          <strong id="lb-stat-total">0</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">რეკორდული ქულა</span>
+          <strong class="mono" id="lb-stat-best">0</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">საშუალო ქულა</span>
+          <strong class="mono" id="lb-stat-avg">0</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">საუკეთესო დრო</span>
+          <strong class="mono" id="lb-stat-time">00:00</strong>
+        </div>
+      </div>
+
+      <div class="filter-bar card">
+        <div class="filter-group">
+          <label for="lb-filter-difficulty">სირთულე</label>
+          <select id="lb-filter-difficulty">
+            <option value="all">ყველა სირთულე</option>
+            <option value="easy">მარტივი</option>
+            <option value="medium">საშუალო</option>
+            <option value="hard">რთული</option>
+          </select>
+        </div>
+
+        <div class="filter-group filter-search">
+          <label for="lb-filter-search">პილოტის ან მანქანის ძებნა</label>
+          <input type="text" id="lb-filter-search" placeholder="შეიყვანეთ სახელი...">
+        </div>
+
+        <div class="filter-group">
+          <label for="lb-sort">სორტირება</label>
+          <select id="lb-sort">
+            <option value="score">ქულის მიხედვით</option>
+            <option value="duration">დროის მიხედვით</option>
+            <option value="dodged">აცილებული დაბრკოლებებით</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card table-card">
+        <div class="table-responsive">
+          <table id="leaderboard-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>პილოტი</th>
+                <th>ავტომობილი</th>
+                <th>სირთულე</th>
+                <th>დრო</th>
+                <th>აცილებული</th>
+                <th>ქულა</th>
+                <th>თარიღი</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboard-body"></tbody>
+          </table>
+        </div>
+        <p id="leaderboard-empty" class="empty-state" style="display: none;">არჩეული ფილტრებით ჩანაწერი ვერ მოიძებნა.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Night Drive — Racing Challenge</span>
+      <span>თემურ ბეკურაშვილი | BNSEC29-1</span>
+    </div>
+  </footer>
+
+  <!-- jQuery & jQuery Plugins -->
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+
+  <!-- Project JS Modules -->
+  <script src="js/dataLoader.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/entities.js"></script>
+  <script src="js/gameEngine.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
